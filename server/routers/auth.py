@@ -44,18 +44,35 @@ def callback(code: str, response: Response):
         return redirect_response
     
     except requests.exceptions.HTTPError as e :
-        raise HTTPException(status_code=token_response.status_code, detail=f"Erreur lors de l'appel a betaSeries: {token_response.json()}")
+        raise HTTPException(status_code=token_response.status_code, detail=f"Error while calling BetaSeries API: {token_response.json()}")
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Erreur server: {e}")
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
     
+
 @router.get("/me")
 def me(access_token: str = Cookie(default=None)):
     if not access_token:
-        raise HTTPException(status_code=401, detail="Unhautorized to access")
+        raise HTTPException(status_code=401, detail="Access denied")
     
     user = requests.get(
         "https://api.betaseries.com/members/infos",
         headers={ "X-BetaSeries-Key": f"{API_KEY}", "Authorization": f"Bearer {access_token}"}
         )
     
-    print(user.json())
+    return user.json()
+
+@router.post("/logout")
+def logout(response: Response, access_token: str = Cookie(default=None)):
+    if not access_token:
+        raise HTTPException(status_code=401, detail="User already logged out")
+    
+    r = requests.post(
+        "https://api.betaseries.com/members/destroy",
+        headers={ "X-BetaSeries-Key": f"{API_KEY}", "Authorization": f"Bearer {access_token}"}
+    )
+
+    if r.status_code == 200:
+        response.delete_cookie("access_token")
+        return{"message": "Logged out successfully"}
+    else:
+        raise HTTPException(status_code=400, detail=f"Error loggint out: {r.json()}")
