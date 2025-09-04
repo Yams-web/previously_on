@@ -8,17 +8,11 @@ export default function LandingPage() {
   function handleLogin() {
     setButtonLoading(true);
     window.location.href = "http://localhost:8000/auth/login"
-    toaster.create({
-      title: "Connexion",
-      description: "Utilisateur connecté",
-      type: "success"
-    })
   }
 
   return (
     <Flex h="100vh" align="center" >
       <Flex gap="3" w="100%" p="32" mb="28" direction="column" h="fit" align="center" bg="rgba(139, 92, 246, 0.2)">
-        <Toaster />
         <Text textStyle="5xl" fontWeight="bold">Bienvenue</Text>
         <Flex direction="column" gap="2" justify="center" align="center">
           <Text textStyle="4xl">Retrouve tous tes films et séries préférés.</Text>

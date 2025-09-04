@@ -3,12 +3,14 @@ import { Toaster, toaster } from "@/components/ui/toaster";
 import { Box, Button, Flex, Spinner, Text } from "@chakra-ui/react";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function Navbar() {
   const [buttonLoading, setButtonLoading] = useState(false);
   const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
+  const router = useRouter();
   function handleLogin() {
     setButtonLoading(true);
     window.location.href = "http://localhost:8000/auth/login"
@@ -35,6 +37,7 @@ export default function Navbar() {
           description: "Utilisateur déconnecté",
           type: "success"
         })
+        router.push("/");
       } else {
         const error = await res.json();
         toaster.create({
