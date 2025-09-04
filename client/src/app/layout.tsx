@@ -1,6 +1,7 @@
-import Navbar from "../../components/Navbar";
 import "./globals.css";
+import Navbar from "../../components/Navbar";
 import { Provider } from "@/components/ui/provider";
+import { Box } from "@chakra-ui/react";
 
 export default function RootLayout({
   children,
@@ -8,13 +9,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr">
-      <body className=" relative min-h-screen flex flex-col">
+    <html lang="fr" suppressHydrationWarning>
+      <body className="relative min-h-screen flex flex-col">
         <Provider>
           <Navbar />
-          <main className="flex-1 p-4">
+          <Box flex="1" w="100%">
             {children}
-          </main>
+          </Box>
         </Provider>
       </body>
     </html>
