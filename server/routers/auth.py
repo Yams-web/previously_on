@@ -17,7 +17,7 @@ def login():
     return RedirectResponse(url)
 
 @router.get("/callback")
-def callback(code: str, response: Response):
+def callback(code: str):
     try: 
         betaSeriesData = {
             "client_id": API_KEY,
@@ -29,14 +29,14 @@ def callback(code: str, response: Response):
         token_response.raise_for_status()
 
         token_data = token_response.json()
-        url = "http://localhost:3000/success"
+        url = "http://localhost:3000/movies"
 
         redirect_response = RedirectResponse(url)
 
         redirect_response.set_cookie(
             key="access_token", 
             value=token_data.get("access_token"),
-            secure=False,
+            secure=True,
             httponly=True,
             samesite="None",
             max_age=3600
@@ -65,7 +65,7 @@ def me(access_token: str = Cookie(default=None)):
 def logout(response: Response, access_token: str = Cookie(default=None)):
     if not access_token:
         raise HTTPException(status_code=401, detail="User already logged out")
-    
+
     r = requests.post(
         "https://api.betaseries.com/members/destroy",
         headers={ "X-BetaSeries-Key": f"{API_KEY}", "Authorization": f"Bearer {access_token}"}
