@@ -13,7 +13,7 @@ export default function RootLayout({
       <body className="relative min-h-screen flex flex-col w-screen" >
         <Provider>
           <Navbar />
-          <Flex flex="1" pt="2" w="100%" justify="center">
+          <Flex pt="2" w="100%" justify="center">
             {children}
           </Flex>
         </Provider>
