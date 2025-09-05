@@ -11,7 +11,7 @@ export default function LandingPage() {
   }
 
   return (
-    <Flex h="100vh" align="center" >
+    <Flex h="100vh" align="center" w="full" >
       <Flex gap="3" w="100%" p="32" mb="28" direction="column" h="fit" align="center" bg="rgba(139, 92, 246, 0.2)">
         <Text textStyle="5xl" fontWeight="bold">Bienvenue</Text>
         <Flex direction="column" gap="2" justify="center" align="center">

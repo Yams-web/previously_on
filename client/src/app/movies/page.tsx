@@ -1,7 +1,9 @@
+import { Flex } from "@chakra-ui/react";
+
 export default function MoviesPage() {
     return (
-        <div>
+        <Flex mt="20" w="90%" alignContent="center">
             Movies
-        </div>
+        </Flex>
     )
 }

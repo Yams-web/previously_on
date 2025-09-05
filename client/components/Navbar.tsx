@@ -1,10 +1,12 @@
 "use client"
 import { Toaster, toaster } from "@/components/ui/toaster";
-import { Box, Button, Flex, Spinner, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Icon, Text } from "@chakra-ui/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FaUser } from "react-icons/fa";
+
 
 export default function Navbar() {
   const [buttonLoading, setButtonLoading] = useState(false);
@@ -83,8 +85,8 @@ export default function Navbar() {
   }, [])
 
   return (
-    <Box position="fixed" top="0" w="100%" px="2" py="3">
-      <Flex align="center" justify="space-evenly">
+    <Box position="fixed" top="0" w="90%" alignSelf="center" px="8" py="3" borderBottomRadius="3xl" bg="gray.900">
+      <Flex align="center" justify="space-between">
         <Flex align="end" gap="8">
           <Flex gap="3" align="center">
             <Image 
@@ -95,7 +97,7 @@ export default function Navbar() {
               style={{ height: "auto"}}
             />
             <Link href="/">
-              <Text textStyle="2xl" fontWeight="bold">Previously_on</Text>
+              <Text textStyle="2xl" fontWeight="bold" >Previously_on</Text>
             </Link>
           </Flex>
           <Flex gap="6">
@@ -109,11 +111,12 @@ export default function Navbar() {
         </Flex>
 
         <Toaster />
-        <Box>
+        <Box className="flex items-center gap-3">
           {!loadingUser ? (
                 !user ? (
                 <Button 
                   loading={buttonLoading} 
+                  borderRadius="2xl"
                   size="xl" 
                   colorPalette="purple" 
                   className="border p-2 rounded cursor-pointer" 
@@ -122,7 +125,14 @@ export default function Navbar() {
                   Connexion
                 </Button>
                 ) : (
+                  <>
+                <Link href="/profil">
+                  <Icon size="2xl" color="green.500">
+                    <FaUser />
+                  </Icon>
+                </Link>
                 <Button 
+                  borderRadius="2xl"
                   size="xl" 
                   loading={buttonLoading} 
                   colorPalette="red" 
@@ -131,9 +141,10 @@ export default function Navbar() {
                 >
                   Se déconnecter
                 </Button>
+                </>
                 )
               ) : (
-                <Button loading={true}>
+                <Button loading={true} borderRadius="2xl">
                   Chargement...
                 </Button>
             )}
