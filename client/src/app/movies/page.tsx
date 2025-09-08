@@ -38,8 +38,12 @@ export default function MoviesPage() {
 
     useEffect(() => {
         fetchMovies();
-    }, [page])
+    }, [page, movieSearch])
 
+    useEffect(() => {
+        setPage(1)
+        setHasMore(true);
+    }, [movieSearch])
 
     const skeletonData = new Array(moviesPerPage).fill(null);
 
@@ -50,7 +54,7 @@ export default function MoviesPage() {
                     <InputGroup flex="1" startElement={<LuSearch />}>
                         <Input size="xl" focusRingColor="whiteAlpha.200" placeholder="Recherche un film" value={movieSearch} onChange={(e) => setMovieSearch(e.target.value)}/>
                     </InputGroup>
-                    <Button bg="bg.subtle" variant="outline" size="xl" onClick={fetchMovies}>Rechercher</Button>
+                    <Button bg="bg.subtle" variant="outline" size="xl" onClick={ async () => fetchMovies()}>Rechercher</Button>
                 </Group>
             </GridItem>
             {
