@@ -1,4 +1,4 @@
-import { Card, Image, Box, HStack, Badge, Button, Icon, Flex, Text } from "@chakra-ui/react";
+import { Card, Image, Box, HStack, Badge, Button, Icon, Flex, Text, Wrap, WrapItem } from "@chakra-ui/react";
 import Link from "next/link";
 import { IoStarSharp } from "react-icons/io5";
 
@@ -10,7 +10,7 @@ export default function MovieCard({title, id, image, note, genres}: {title: stri
         rounded="none"
         roundedTop="lg"
         flexDirection="column" 
-        height="450px"
+        height="480px"
         transition="ease-in-out 0.2s"
     >
         <Image 
@@ -23,13 +23,15 @@ export default function MovieCard({title, id, image, note, genres}: {title: stri
         <Flex direction="column" flex="1" justify="space-around">
             <Card.Body gap="3">
                 <Card.Title fontWeight="medium" fontSize="lg" truncate>{title}</Card.Title>
-                <HStack minH="2">
+                <Wrap minH="2" >
                     {
                         genres.map((genre, i) => (
-                            <Badge color="purple.400" size="md" key={i}>{genre}</Badge>
+                            <WrapItem key={i}>
+                                <Badge color="purple.400" size="md">{genre}</Badge>
+                            </WrapItem>
                         ))
                     }
-                </HStack>
+                </Wrap>
                 <Flex gap={1}>
                     {[...Array(5)].map((none, i) => (
                         <Icon
@@ -40,7 +42,7 @@ export default function MovieCard({title, id, image, note, genres}: {title: stri
                     ))}
                 </Flex>
             </Card.Body>
-            <Card.Footer alignSelf="end" justifySelf="end">
+            <Card.Footer alignSelf="end">
                 <Link href={"/movies/" + id}>
                     <Text px="3" py="2" bg="purple.950" rounded="sm">Voir</Text>
                 </Link>

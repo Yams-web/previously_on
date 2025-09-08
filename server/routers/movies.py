@@ -9,18 +9,18 @@ router = APIRouter()
 
 
 @router.get("/")
-def movies(limit: int = 10, page: int = Query(1, ge=1), title: str = ""):
+def movies(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
     try:
 
         res = requests.get(
-            f"https://api.betaseries.com/movies/search?title={title}&page={page}&nbpp={limit}",
+            f"https://api.betaseries.com/movies/search?title={search}&page={page}&nbpp={limit}",
             headers={ "X-BetaSeries-Key": f"{API_KEY}" }
         )
         
         res.raise_for_status()
 
         data = res.json()
-        
+
         return data["movies"]
 
     except requests.exceptions.HTTPError as e:
