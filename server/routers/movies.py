@@ -9,30 +9,19 @@ router = APIRouter()
 
 
 @router.get("/")
-def movies(limit: int = 10, page: int = Query(1, ge=1)):
+def movies(limit: int = 10, page: int = Query(1, ge=1), title: str = ""):
     try:
 
-        start = (page - 1) * limit
         res = requests.get(
-            f"https://api.betaseries.com/movies/list?limit={limit}&start={start}",
+            f"https://api.betaseries.com/movies/search?title={title}&page={page}&nbpp={limit}",
             headers={ "X-BetaSeries-Key": f"{API_KEY}" }
         )
         
         res.raise_for_status()
 
-        movies = []
-
         data = res.json()
-        for movie in data["movies"]:
-            resDetails = requests.get(
-                f"https://api.betaseries.com/movies/movie?id={movie['id']}",
-                headers={ "X-BetaSeries-Key": f"{API_KEY}"}
-            )
-
-            resDetails.raise_for_status()
-            movies.append(resDetails.json()["movie"])
-
-        return movies
+        
+        return data["movies"]
 
     except requests.exceptions.HTTPError as e:
         raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
