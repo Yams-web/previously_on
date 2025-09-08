@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 import os
 from dotenv import load_dotenv
 import requests
@@ -9,8 +9,10 @@ router = APIRouter()
 
 
 @router.get("/")
-def movies(limit: int = 10, start: int= 0):
+def movies(limit: int = 10, page: int = Query(1, ge=1)):
     try:
+
+        start = (page - 1) * limit
         res = requests.get(
             f"https://api.betaseries.com/movies/list?limit={limit}&start={start}",
             headers={ "X-BetaSeries-Key": f"{API_KEY}" }

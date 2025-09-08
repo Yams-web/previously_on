@@ -1,35 +1,51 @@
-import { Card, Image, Box, HStack, Badge } from "@chakra-ui/react";
+import { Card, Image, Box, HStack, Badge, Button, Icon, Flex, Text } from "@chakra-ui/react";
+import Link from "next/link";
+import { IoStarSharp } from "react-icons/io5";
 
 export default function MovieCard({title, id, image, note, genres}: {title: string, id: number, image: string, note: number, genres: string[]}) {
     return (
     <Card.Root 
+        bg="purple.900"
         _hover={{ transform: "scale(1.05)", boxShadow: "xl" }} 
         rounded="none"
         roundedTop="lg"
         flexDirection="column" 
-        overflow="hidden" 
-        maxW="xl"
+        height="450px"
         transition="ease-in-out 0.2s"
     >
         <Image 
             objectFit="cover"
             maxW="full"
             maxH="60"
-            src={image ? image : "https://placehold.co/600x825.png"}
+            src={image ? image : "https://placehold.co/600x825/cccccc/000000.png?text=No%20Image"}
             alt={title}
         />
-        <Box>
-            <Card.Body>
-                <Card.Title>{title}</Card.Title>
-                <HStack>
+        <Flex direction="column" flex="1" justify="space-around">
+            <Card.Body gap="3">
+                <Card.Title fontWeight="medium" fontSize="lg" truncate>{title}</Card.Title>
+                <HStack minH="2">
                     {
-                        genres.map((genre) => (
-                            <Badge>{genre}</Badge>
+                        genres.map((genre, i) => (
+                            <Badge color="purple.400" size="md" key={i}>{genre}</Badge>
                         ))
                     }
                 </HStack>
+                <Flex gap={1}>
+                    {[...Array(5)].map((none, i) => (
+                        <Icon
+                            as={IoStarSharp}
+                            key={i}
+                            color={i < note ? "yellow.400" : "white"}
+                        />
+                    ))}
+                </Flex>
             </Card.Body>
-        </Box>
+            <Card.Footer alignSelf="end" justifySelf="end">
+                <Link href={"/movies/" + id}>
+                    <Text px="3" py="2" bg="purple.950" rounded="sm">Voir</Text>
+                </Link>
+            </Card.Footer>
+        </Flex>
     </Card.Root>
     )
 }
