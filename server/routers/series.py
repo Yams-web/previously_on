@@ -9,30 +9,17 @@ router = APIRouter()
 
 
 @router.get("/")
-def series(limit: int = 10, offset: int = Query(0, ge=0), text: str = ""):
+def series(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
     try:
         res = requests.get(
-            f"https://api.betaseries.com/search/shows?text={text}&offset={offset}&limit={limit}",
+            f"https://api.betaseries.com/shows/search?title={search}&page={page}&nbpp={limit}&order=popularity",
             headers={ "X-BetaSeries-Key": f"{API_KEY}" }
         )
         
         res.raise_for_status()
-
         data = res.json()
 
-
-        series = []
-
-        for serie in data["shows"]:
-            resDetails = requests.get(
-                f"https://api.betaseries.com/shows/display?id={serie['id']}",
-                headers={ "X-BetaSeries-Key": f"{API_KEY}"}
-            )
-
-            resDetails.raise_for_status()
-            series.append(resDetails.json()["show"])
-
-            return series
+        return data["shows"]
 
     except requests.exceptions.HTTPError as e:
         raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")

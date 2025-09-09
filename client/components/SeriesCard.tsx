@@ -1,0 +1,57 @@
+import { Card, Image, Box, HStack, Badge, Button, Icon, Flex, Text, Wrap, WrapItem } from "@chakra-ui/react";
+import Link from "next/link";
+import { useEffect } from "react";
+import { IoStarSharp } from "react-icons/io5";
+
+export default function SeriesCard({title, id, image, note, genres}: {title: string, id: number, image: string, note: number, genres: string[]}) {
+    
+    
+    
+    return (
+    <Card.Root 
+        bg="purple.900"
+        _hover={{ transform: "scale(1.05)", boxShadow: "xl" }} 
+        rounded="none"
+        roundedTop="lg"
+        flexDirection="column" 
+        height="480px"
+        transition="ease-in-out 0.2s"
+    >
+        <Image 
+            objectFit="cover"
+            maxW="full"
+            maxH="60"
+            src={image ? image : "https://placehold.co/600x825/cccccc/000000.png?text=No%20Image"}
+            alt={title}
+        />
+        <Flex direction="column" flex="1" justify="space-around">
+            <Card.Body gap="3">
+                <Card.Title fontWeight="medium" fontSize="lg" truncate>{title}</Card.Title>
+                <Wrap minH="2" >
+                    {
+                        Object.values(genres).map((genre, i) => (
+                            <WrapItem key={i}>
+                                <Badge color="purple.400" size="md">{genre}</Badge>
+                            </WrapItem>
+                        ))
+                    }
+                </Wrap>
+                <Flex gap={1}>
+                    {[...Array(5)].map((none, i) => (
+                        <Icon
+                            as={IoStarSharp}
+                            key={i}
+                            color={i < note ? "yellow.400" : "white"}
+                        />
+                    ))}
+                </Flex>
+            </Card.Body>
+            <Card.Footer alignSelf="end">
+                <Link href={"/movies/" + id}>
+                    <Text px="3" py="2" bg="purple.950" rounded="sm">Voir</Text>
+                </Link>
+            </Card.Footer>
+        </Flex>
+    </Card.Root>
+    )
+}
