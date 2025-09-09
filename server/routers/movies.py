@@ -13,7 +13,7 @@ def movies(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
     try:
 
         res = requests.get(
-            f"https://api.betaseries.com/movies/search?title={search}&page={page}&nbpp={limit}",
+            f"https://api.betaseries.com/movies/search?title={search}&page={page}&nbpp={limit}&order=popularity",
             headers={ "X-BetaSeries-Key": f"{API_KEY}" }
         )
         

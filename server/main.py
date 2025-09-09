@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import auth, movies
+from routers import auth, movies, series
 
 app = FastAPI()
 
@@ -18,3 +18,4 @@ app.add_middleware(
 
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(movies.router, prefix="/movies", tags=["movies"])
+app.include_router(series.router, prefix="/series", tags=["series"])
