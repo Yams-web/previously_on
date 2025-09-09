@@ -9,7 +9,7 @@ router = APIRouter()
 
 
 @router.get("/")
-def series(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
+async def series(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
     try:
         res = requests.get(
             f"https://api.betaseries.com/shows/search?title={search}&page={page}&nbpp={limit}&order=popularity",
