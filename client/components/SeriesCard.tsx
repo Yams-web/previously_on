@@ -9,7 +9,7 @@ export default function SeriesCard({title, id, image, note, genres}: {title: str
     
     return (
     <Card.Root 
-        bg="purple.900"
+        bg="gray.800"
         _hover={{ transform: "scale(1.05)", boxShadow: "xl" }} 
         rounded="none"
         roundedTop="lg"
@@ -31,7 +31,7 @@ export default function SeriesCard({title, id, image, note, genres}: {title: str
                     {
                         Object.values(genres).map((genre, i) => (
                             <WrapItem key={i}>
-                                <Badge color="purple.400" size="md">{genre}</Badge>
+                                <Badge color="purple.500" size="md">{genre}</Badge>
                             </WrapItem>
                         ))
                     }
@@ -48,7 +48,7 @@ export default function SeriesCard({title, id, image, note, genres}: {title: str
             </Card.Body>
             <Card.Footer alignSelf="end">
                 <Link href={"/movies/" + id}>
-                    <Text px="3" py="2" bg="purple.950" rounded="sm">Voir</Text>
+                    <Text px="3" py="2" bg="teal.500" _hover={{ bg: "teal.600" }} fontWeight="bold" rounded="sm">Voir</Text>
                 </Link>
             </Card.Footer>
         </Flex>

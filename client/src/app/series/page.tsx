@@ -43,8 +43,12 @@ export default function SeriesPage() {
 
     const handleSearch = async () => {
         setPage(1);
-        setHasMore(true);
-        fetchSeries();
+        await fetchSeries();
+        if (series.length < seriesPerPage) {
+            setHasMore(false);
+        } else {
+            setHasMore(true);
+        }
     }
     const skeletonData = new Array(seriesPerPage).fill(null);
 
