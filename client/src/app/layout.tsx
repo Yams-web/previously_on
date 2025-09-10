@@ -10,7 +10,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" suppressHydrationWarning>
-      <body className="relative min-h-screen flex flex-col w-screen" >
+      <body className="relative min-h-screen flex flex-col w-screen overflow-x-hidden">
         <Provider>
           <Navbar />
           <Flex pt="2" w="100%" justify="center">
