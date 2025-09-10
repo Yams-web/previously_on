@@ -1,21 +1,24 @@
 "use client"
 
-import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon } from "@chakra-ui/react";
+import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid } from "@chakra-ui/react";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { FaHourglass } from "react-icons/fa";
 import { FaStar } from "react-icons/fa";
+import MovieCard from "../../../../components/MovieCard";
+import Link from "next/link";
 
 
 export default function MovieDetails(){
     const [loading, setLoading] = useState(true);
     const [movie, setMovie] = useState<any>(null);
-
+    const [similarsMovies, setSimilarsMovies] = useState<any>(null);
     const params = useParams<{id: string}>()
     const movieId = params.id
     
     useEffect(() => {
         fetchMovie();
+        fetchSimilars();
     }, [])
 
     const formatSeconds = (seconds: number) => {
@@ -46,6 +49,25 @@ export default function MovieDetails(){
                 console.log(`https://www.youtube.com/watch?v=${data.trailer}`);
                 
                        
+            }
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const fetchSimilars = async () => {
+        try {
+            const res = await fetch(`http://localhost:8000/movies/similars/${movieId}`, {
+                credentials: "include",
+            })
+
+            if (res.ok) {
+                const data = await res.json();
+                
+                setSimilarsMovies(data)                          
+                console.log(data);
             }
         } catch (error) {
             console.log(error);
@@ -96,6 +118,7 @@ export default function MovieDetails(){
                     rounded="md"
                     src={movie.poster ? movie.poster : "https://placehold.co/600x825/cccccc/000000.png?text=No%20Image"}
                     alt={movie.title}
+                    shadow="2xl"
                 />
 
                 <Flex direction="column" gap="10" maxW="50%">
@@ -135,9 +158,37 @@ export default function MovieDetails(){
                     />
                     </AspectRatio>
                 </Flex>
-                <Flex flex="1" direction="column">
-                    <Text>Réalisateur</Text>
-                    <Text>{movie.director}</Text>
+                <Flex flex="1" direction="column" gap="2">
+                    <Text fontWeight="bold" color="blue.500">Réalisateur</Text>
+                    <Flex direction="column" align="start" justify="center">
+                        <Text>{movie.director}</Text>
+                        <Image 
+                        boxSize="120px"
+                        borderRadius="full"
+                        fit="cover"
+                        alt={movie.direction}
+                        src={movie.crew.directors[0].picture}
+                        />
+                    </Flex>
+                </Flex>
+            </Flex>
+            <Flex direction="column" w="90%" mx="auto" p="2" gap="5" mb="10">
+                <Text alignSelf="center" fontWeight="bold" fontSize="2xl">Films Similaires</Text>
+                <Flex w="100%" mx="auto" p="4" justify="space-around" overflowX="scroll" overflowY="hidden" gap="3">
+                    {similarsMovies && similarsMovies.length > 0 && (
+                        similarsMovies.map((sim: any) => (
+                            <Link key={sim.movie_id} href={"/movies/" + sim.movie_id }>
+                                <Image
+                                transition="ease-in-out 0.2s"
+                                _hover={{ transform: "scale(1.05)", boxShadow: "xl" }} 
+                                alt={sim.movie_title}
+                                src={sim.movie.poster ? sim.movie.poster : "https://placehold.co/600x825/cccccc/000000.png?text=No%20Image" }
+                                maxW="300px"
+                                rounded="lg"
+                                />
+                            </Link>
+                        ))
+                    )}
                 </Flex>
             </Flex>
         </Box>
