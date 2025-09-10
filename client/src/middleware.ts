@@ -13,13 +13,11 @@ export function middleware(request: NextRequest) {
     })
 
     const token = request.cookies.get("access_token");
-    if (securizePath) {
-        if (!token) {
-            return NextResponse.redirect(new URL("/", request.url));
-        }
-
-        return NextResponse.next();
+    if (!token) {
+        return NextResponse.redirect(new URL("/", request.url));
     }
+
+    return NextResponse.next();
 }
 
 export const config = {

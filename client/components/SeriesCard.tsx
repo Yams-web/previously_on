@@ -47,7 +47,7 @@ export default function SeriesCard({title, id, image, note, genres}: {title: str
                 </Flex>
             </Card.Body>
             <Card.Footer alignSelf="end">
-                <Link href={"/movies/" + id}>
+                <Link href={"/series/" + id}>
                     <Text px="3" py="2" bg="teal.500" _hover={{ bg: "teal.600" }} fontWeight="bold" rounded="sm">Voir</Text>
                 </Link>
             </Card.Footer>

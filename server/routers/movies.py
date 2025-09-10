@@ -9,7 +9,7 @@ router = APIRouter()
 
 
 @router.get("/")
-def movies(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
+async def movies(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
     try:
 
         res = requests.get(
@@ -27,3 +27,43 @@ def movies(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
         raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Server error: {e}")
+    
+
+@router.get("/{movie_id}")
+async def movie(movie_id):
+    try:
+
+        res = requests.get(
+            f"https://api.betaseries.com/movies/movie?id={movie_id}",
+            headers={ "X-BetaSeries-Key": f"{API_KEY}" }
+        )
+
+        res.raise_for_status()
+
+        return res.json()["movie"]
+    except requests.exceptions.HTTPError as e:
+        raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
+
+
+@router.get("/similars/{movie_id}")
+async def movie(movie_id):
+    try:
+
+        res = requests.get(
+            f"https://api.betaseries.com/movies/similars?id={movie_id}&details=true",
+            headers={ "X-BetaSeries-Key": f"{API_KEY}" }
+        )
+
+        res.raise_for_status()
+
+        similars = res.json()["similars"]
+        
+        return similars
+    except requests.exceptions.HTTPError as e:
+        raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
+
+

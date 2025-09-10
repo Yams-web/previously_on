@@ -85,7 +85,7 @@ export default function Navbar() {
   }, [])
 
   return (
-    <Box position="fixed" top="0" w="90%" alignSelf="center" px="8" py="3" borderBottomRadius="3xl" bg="gray.900">
+    <Box zIndex="20" position="fixed" top="0" w="90%" alignSelf="center" px="8" py="3" borderBottomRadius="3xl">
       <Flex align="center" justify="space-between">
         <Flex align="end" gap="8">
           <Flex gap="3" align="center">

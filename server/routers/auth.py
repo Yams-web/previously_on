@@ -12,12 +12,12 @@ REDIRECT_URI = "http://localhost:8000/auth/callback"
 router = APIRouter()
 
 @router.get("/login")
-def login():
+async def login():
     url = f"https://www.betaseries.com/authorize?client_id={API_KEY}&redirect_uri={REDIRECT_URI}"
     return RedirectResponse(url)
 
 @router.get("/callback")
-def callback(code: str):
+async def callback(code: str):
     try: 
         betaSeriesData = {
             "client_id": API_KEY,
