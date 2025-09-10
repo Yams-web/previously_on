@@ -126,7 +126,7 @@ export default function SerieDetails(){
                             <Icon size="2xl" color="yellow">
                                 <FaStar />
                             </Icon>
-                            <Text fontSize="2xl" fontWeight="bold">{(serie.notes.mean).toFixed(2)}</Text>
+                            <Text fontSize="2xl" fontWeight="bold">{(serie.notes.mean).toFixed(1)}</Text>
                         </Flex>
                         <Flex align="center" justify="center" gap="2">
                             <Icon size="xl" color="green.500">
@@ -154,7 +154,7 @@ export default function SerieDetails(){
                             px={6}
                             borderRadius="md"
                             boxShadow="md"
-                            minW="100px" // largeur minimale pour que ça reste uniforme
+                            minW="100px"
                         >
                             <Text fontWeight="bold" color="white" fontSize="md">
                             Saison {season.number}

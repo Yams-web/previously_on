@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { FaHourglass } from "react-icons/fa";
 import { FaStar } from "react-icons/fa";
-import MovieCard from "../../../../components/MovieCard";
 import Link from "next/link";
 
 
@@ -137,7 +136,7 @@ export default function MovieDetails(){
                             <Icon size="2xl" color="yellow">
                                 <FaStar />
                             </Icon>
-                            <Text fontSize="2xl" fontWeight="bold">{movie.notes.mean}</Text>
+                            <Text fontSize="2xl" fontWeight="bold">{(movie.notes.mean).toFixed(1)}</Text>
                         </Flex>
                         <Flex align="center" justify="center" gap="2">
                             <Icon size="xl" color="green.500">
