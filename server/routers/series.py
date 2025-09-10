@@ -25,3 +25,41 @@ async def series(limit: int = 10, page: int = Query(1, ge=1), search: str = ""):
         raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Server error: {e}")
+
+
+@router.get("/{serie_id}")
+async def serie(serie_id):
+    try:
+
+        res = requests.get(
+            f"https://api.betaseries.com/shows/display?id={serie_id}",
+            headers={ "X-BetaSeries-Key": f"{API_KEY}" }
+        )
+
+        res.raise_for_status()
+
+        return res.json()["show"]
+    except requests.exceptions.HTTPError as e:
+        raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
+
+
+@router.get("/similars/{serie_id}")
+async def similarSeries(serie_id):
+    try:
+
+        res = requests.get(
+            f"https://api.betaseries.com/shows/similars?id={serie_id}&details=true",
+            headers={ "X-BetaSeries-Key": f"{API_KEY}" }
+        )
+
+        res.raise_for_status()
+
+        similars = res.json()["similars"]
+        
+        return similars
+    except requests.exceptions.HTTPError as e:
+        raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
