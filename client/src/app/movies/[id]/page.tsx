@@ -1,8 +1,11 @@
 "use client"
 
-import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid } from "@chakra-ui/react";
+import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid, Button } from "@chakra-ui/react";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
+import { FaEye } from "react-icons/fa";
+import { FaEyeSlash } from "react-icons/fa";
+
 import { FaHourglass } from "react-icons/fa";
 import { FaStar } from "react-icons/fa";
 import Link from "next/link";
@@ -11,6 +14,7 @@ import Link from "next/link";
 export default function MovieDetails(){
     const [loading, setLoading] = useState(true);
     const [movie, setMovie] = useState<any>(null);
+    const [watched, setWatched] = useState<boolean | null>(null)
     const [similarsMovies, setSimilarsMovies] = useState<any>(null);
     const params = useParams<{id: string}>()
     const movieId = params.id
@@ -44,10 +48,6 @@ export default function MovieDetails(){
             if (res.ok) {
                 const data = await res.json();
                 setMovie(data)   
-                console.log(data);
-                console.log(`https://www.youtube.com/watch?v=${data.trailer}`);
-                
-                       
             }
         } catch (error) {
             console.log(error);
@@ -66,7 +66,6 @@ export default function MovieDetails(){
                 const data = await res.json();
                 
                 setSimilarsMovies(data)                          
-                console.log(data);
             }
         } catch (error) {
             console.log(error);
@@ -75,6 +74,61 @@ export default function MovieDetails(){
         }
     }
 
+
+    useEffect(() => {
+        const fetchWatched = async () => {            
+            try {
+                const res = await fetch(`http://localhost:8000/movies/${movieId}/watched`, {
+                    credentials: "include"
+                })
+                if (res.ok) {
+                    const data = await res.json()
+                    setWatched(data.watched)
+                }
+                
+            } catch (error) {
+                console.error(error);
+            }
+        }
+        fetchWatched();
+    }, [movieId])
+
+
+
+
+
+
+    const addToWatch = async () => {
+        try {
+            const res = await fetch(`http://localhost:8000/movies/watched/${movieId}`, {
+                credentials: "include",
+                method: "POST"
+            })
+
+            if (res.ok) {
+                const data = await res.json()
+                setWatched(data.watched)
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const deleteToWatch = async () => {        
+        try {
+            const res = await fetch(`http://localhost:8000/movies/watched/${movieId}`, {
+                credentials: "include",
+                method: "DELETE"
+            })
+
+            if (res.ok) {
+                const data = await res.json()                
+                setWatched(data.watched)
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
     if (loading) {
         return (
             <Flex mt="32" w="90%" justify="center" align="center" minH="300px">
@@ -124,13 +178,52 @@ export default function MovieDetails(){
                     <Wrap minH="2">
                         {movie.genres.map((genre: string, i: number) => (
                             <WrapItem key={i}>
-                            <Badge px="4" py="2" rounded="3xl" fontWeight="bold" bg="gray.800">
+                                <Badge
+                                rounded="3xl"
+                                fontWeight="bold"
+                                bg="gray.800"
+                                h="40px"
+                                minW="fit"
+                                px="4"
+                                textAlign="center"
+                                fontSize="md"
+                                >
                                 {genre}
-                            </Badge>
+                                </Badge>
                             </WrapItem>
                         ))}
-                    </Wrap>
+                        <WrapItem>
+                            <Badge
+                            size="lg"
+                            rounded="3xl"
+                            colorPalette={watched ? "green" : "red"}
+                            h="40px"
+                            minW="14"
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            >
+                            <Icon as={watched ? FaEye : FaEyeSlash} boxSize="20px" />
+                            </Badge>
+                        </WrapItem>
 
+                    </Wrap>
+                    {
+                        <>
+                            {watched === true && (
+                                <Button w="fit" colorPalette="red" variant="subtle" onClick={deleteToWatch}>Suprrimer de la liste des vues</Button>
+                            )}
+
+                            {watched === false && (
+                                <Button w="fit" colorPalette="green" variant="subtle" onClick={addToWatch}>Ajouter à la liste des films vus</Button>
+                            )}
+
+                            {watched === null && (
+                                <Button w="fit" colorPalette="blue" variant="subtle" loading>Chargement...</Button>
+                            )}
+
+                        </>
+                    }
                     <HStack>
                         <Flex align="center" justify="end" gap="2">
                             <Icon size="2xl" color="yellow">
