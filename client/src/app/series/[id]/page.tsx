@@ -1,24 +1,21 @@
 "use client"
 
-import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid, StackSeparator } from "@chakra-ui/react";
+import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid, StackSeparator, Button } from "@chakra-ui/react";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { FaHourglass } from "react-icons/fa";
 import { FaStar } from "react-icons/fa";
-import Link from "next/link";
-import { log } from "console";
 
 
 export default function SerieDetails(){
     const [loading, setLoading] = useState(true);
     const [serie, setSerie] = useState<any>(null);
-    const [similarsSeries, setSimilarsSeries] = useState<any>(null);
+    const [showEpisodes, setShowEpisodes] = useState<boolean>(false)
     const params = useParams<{id: string}>()
     const serieId = params.id
     
     useEffect(() => {
         fetchSeries();
-        fetchSimilars();
     }, [])
 
     const formatMinutes = (minutes: number) => {
@@ -36,7 +33,6 @@ export default function SerieDetails(){
             if (res.ok) {
                 const data = await res.json();
                 setSerie(data)   
-                console.log(data);                       
             }
         } catch (error) {
             console.log(error);
@@ -45,24 +41,10 @@ export default function SerieDetails(){
         }
     }
 
-    const fetchSimilars = async () => {
-        try {
-            const res = await fetch(`http://localhost:8000/series/similars/${serieId}`, {
-                credentials: "include",
-            })
 
-            if (res.ok) {
-                const data = await res.json();
-                
-                setSimilarsSeries(data)  
-                console.log(data);
-                                        
-            }
-        } catch (error) {
-            console.log(error);
-        } finally {
-            setLoading(false);
-        }
+    const showSeason = async (seasonNumber: number) => {
+        console.log(seasonNumber);
+        
     }
 
     if (loading) {
@@ -145,24 +127,16 @@ export default function SerieDetails(){
                     <Wrap mt={4} >
                     {serie.seasons_details.map((season: { number: number; episodes: number }) => (
                         <WrapItem key={season.number}>
-                        <Flex
-                            direction="column"
-                            align="center"
-                            justify="center"
-                            bg="gray.800"
-                            p={3}
-                            px={6}
-                            borderRadius="md"
-                            boxShadow="md"
-                            minW="100px"
-                        >
-                            <Text fontWeight="bold" color="white" fontSize="md">
-                            Saison {season.number}
-                            </Text>
-                            <Text color="gray.300" fontSize="sm">
-                            {season.episodes} épisodes
-                            </Text>
-                        </Flex>
+                            <Button h="fit" w="fit" size="2xl" colorPalette="teal" variant="solid" onClick={() => showSeason(season.number)}>
+                                <Flex direction="column" >
+                                    <Text fontWeight="bold" fontSize="md">
+                                    Saison {season.number}
+                                    </Text>
+                                    <Text fontSize="sm">
+                                    {season.episodes} épisodes
+                                    </Text>
+                                </Flex>
+                            </Button>
                         </WrapItem>
                     ))}
                     </Wrap>
@@ -185,25 +159,6 @@ export default function SerieDetails(){
                     </Flex>
                 </Flex>
                 )}
-            </Flex>
-            <Flex direction="column" w="90%" mx="auto" p="2" gap="5" mb="10">
-                <Text alignSelf="center" fontWeight="bold" fontSize="2xl">Séries Similaires</Text>
-                <Flex w="100%" mx="auto" p="4" justify="space-around" overflowX="scroll" overflowY="hidden" gap="3">
-                    {similarsSeries && similarsSeries.length > 0 && (
-                        similarsSeries.map((sim: any) => (
-                            <Link key={sim.show_id} href={"/series/" + sim.show_id }>
-                                <Image
-                                transition="ease-in-out 0.2s"
-                                _hover={{ transform: "scale(1.05)", boxShadow: "xl" }} 
-                                alt={sim.show_title}
-                                src={sim.show.images.poster ? sim.show.images.poster : "https://placehold.co/600x825/cccccc/000000.png?text=No%20Image" }
-                                maxW="300px"
-                                rounded="lg"
-                                />
-                            </Link>
-                        ))
-                    )}
-                </Flex>
             </Flex>
         </Box>
     );
