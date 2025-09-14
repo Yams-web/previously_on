@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Cookie
 import os
 from dotenv import load_dotenv
 import requests
@@ -65,12 +65,13 @@ async def similarSeries(serie_id):
         raise HTTPException(status_code=400, detail=f"Server error: {e}")
 
 @router.get("/episodes/{serie_id}")
-async def get_episodes(serie_id: int, season: int):
+async def get_episodes(serie_id: int, season: int, access_token: str = Cookie(default=None)):
     try:
         res = requests.get(
             f"https://api.betaseries.com/shows/episodes?id={serie_id}&season={season}",
-            headers={ "X-BetaSeries-Key": f"{API_KEY}" }
+            headers={ "X-BetaSeries-Key": f"{API_KEY}", "Authorization": f"Bearer {access_token}" }
         )
+        
         res.raise_for_status()
 
         episodes = res.json()["episodes"]
@@ -82,5 +83,35 @@ async def get_episodes(serie_id: int, season: int):
         raise HTTPException(status_code=400, detail=f"Server error: {e}")
 
 
+@router.post("/watched/{episode_id}")
+async def watched(episode_id: int, access_token: str = Cookie(default=None)):
+    try:
+        res = requests.post(
+            f"https://api.betaseries.com/episodes/watched?id={episode_id}",
+            headers={ "X-BetaSeries-Key": f"{API_KEY}", "Authorization": f"Bearer {access_token}" }
+        )
+        res.raise_for_status()
 
+        return {"watched": True}
+    except requests.exceptions.HTTPError as e:
+        raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
+
+
+@router.delete("/watched/{episode_id}")
+async def watched(episode_id: int, access_token: str = Cookie(default=None)):
+    try:
+        res = requests.delete(
+            f"https://api.betaseries.com/episodes/watched?id={episode_id}",
+            headers={ "X-BetaSeries-Key": f"{API_KEY}", "Authorization": f"Bearer {access_token}" }
+        )
+        print("plop")
+        res.raise_for_status()
+
+        return {"watched": False}
+    except requests.exceptions.HTTPError as e:
+        raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
 

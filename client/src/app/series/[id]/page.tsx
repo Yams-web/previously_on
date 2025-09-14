@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { FaHourglass } from "react-icons/fa";
 import { FaStar } from "react-icons/fa";
+import { FaEye } from "react-icons/fa";
+import { FaEyeSlash } from "react-icons/fa";
 
 
 export default function SerieDetails(){
@@ -51,9 +53,7 @@ export default function SerieDetails(){
             })
 
             if (res.ok) {
-                const data = await res.json();
-                console.log(data);
-                
+                const data = await res.json();                
                 setEpisodes(data)
             }
         } catch (error) {
@@ -63,6 +63,41 @@ export default function SerieDetails(){
 
     const displaySeason = async (seasonNumber: number) => {
         setShowSeason(seasonNumber);
+    }
+
+
+    const addToWatch = async (episodeId: number, season: number) => {
+        try {
+            const res = await fetch(`http://localhost:8000/series/watched/${episodeId}`, {
+                credentials: "include",
+                method: "POST"
+            })
+
+            if (res.ok) {
+                const data = await res.json()                
+                setShowSeason(season)
+                await fetchEpisodes();
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const deleteToWatch = async (episodeId: number, season: number) => {        
+        try {
+            const res = await fetch(`http://localhost:8000/series/watched/${episodeId}`, {
+                credentials: "include",
+                method: "DELETE"
+            })
+
+            if (res.ok) {
+                const data = await res.json()                
+                setShowSeason(season)
+                await fetchEpisodes();
+            }
+        } catch (error) {
+            console.error(error);
+        }
     }
 
     if (loading) {
@@ -145,16 +180,26 @@ export default function SerieDetails(){
                     <Wrap mt={4} >
                     {serie.seasons_details.map((season: { number: number; episodes: number }) => (
                         <WrapItem key={season.number}>
-                            <Button h="fit" w="fit" size="2xl" colorPalette="teal" variant="solid" onClick={() => displaySeason(season.number)}>
-                                <Flex direction="column" >
-                                    <Text fontWeight="bold" fontSize="md">
-                                    Saison {season.number}
-                                    </Text>
-                                    <Text fontSize="sm">
-                                    {season.episodes} épisodes
-                                    </Text>
-                                </Flex>
-                            </Button>
+                            <Card.Root>
+                                <Card.Body>
+                                    <Card.Title>
+                                        <Flex direction="column" >
+                                            <Text fontWeight="bold" fontSize="md">
+                                            Saison {season.number}
+                                            </Text>
+                                            <Text fontSize="sm">
+                                            {season.episodes} épisodes
+                                            </Text>
+                                        </Flex>
+                                    </Card.Title>
+                                </Card.Body>
+                                <Card.Footer>
+                                    <Flex direction="row" gap="2">
+                                        <Button h="fit" py="2" size="xs" colorPalette="teal" variant="solid"  onClick={() => displaySeason(season.number)}>Afficher</Button>
+                                        <Button h="fit" py="2" size="xs" colorPalette="teal" variant="solid"  onClick={() => displaySeason(season.number)}>Marquer comme vu</Button>
+                                    </Flex>
+                                </Card.Footer>
+                            </Card.Root>
                         </WrapItem>
                     ))}
                     </Wrap>
@@ -199,7 +244,23 @@ export default function SerieDetails(){
                 >
                 <Card.Body>
                     <Card.Title fontSize="lg" fontWeight="bold" mb="2">
-                    {ep.code}
+                        <Flex justify="space-between">
+                            <Text>
+                                {ep.code}
+                            </Text>
+                                <Badge
+                                size="lg"
+                                rounded="3xl"
+                                colorPalette={ep.user.seen === true ? "green" : "red"}
+                                h="40px"
+                                minW="14"
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="center"
+                                >
+                                <Icon as={ep.user.seen === true ? FaEye : FaEyeSlash} boxSize="20px" />
+                                </Badge>
+                        </Flex>
                     </Card.Title>
                     <Text fontSize="md" color="gray.300">
                     {ep.title}
@@ -207,14 +268,17 @@ export default function SerieDetails(){
                 </Card.Body>
 
                 <Card.Footer justifyContent="flex-end">
-                    <Button
-                    size="sm"
-                    colorScheme="teal"
-                    variant="solid"
-                    borderRadius="lg"
-                    >
-                    Ajouter aux episodes vues
-                    </Button>
+                    {
+                        <>
+                            {ep.user.seen === true && (
+                                <Button w="fit" colorPalette="red" variant="subtle" onClick={() => deleteToWatch(ep.id, ep.season)}>Suprimer de la liste des vues</Button>
+                            )}
+
+                            {ep.user.seen === false && (
+                                <Button w="fit" colorPalette="green" variant="subtle" onClick={() => addToWatch(ep.id, ep.season)}>Ajouter à la liste des episodes vus</Button>
+                            )}
+                        </>
+                    }
                 </Card.Footer>
                 </Card.Root>
             ))}
