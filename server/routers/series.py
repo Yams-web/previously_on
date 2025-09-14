@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query, Cookie
 import os
 from dotenv import load_dotenv
+from utils.getMember import get_current_member
 import requests
 load_dotenv()
 
@@ -130,3 +131,19 @@ async def watched(serie_id: int, season: int, totalEpisodes: int = Query(...), a
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Server error: {e}")
 
+@router.get("/watched/list")
+async def watchedMovies(access_token: str = Cookie(default=None)):
+    try:
+        member = get_current_member(access_token)
+        member_id = member["id"]
+        res = requests.get(
+            f"https://api.betaseries.com/shows/member?id={member_id}",
+            headers={ "X-BetaSeries-Key": f"{API_KEY}" }
+        )
+        res.raise_for_status()
+
+        return res.json() 
+    except requests.exceptions.HTTPError as e:
+        raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
