@@ -1,6 +1,6 @@
 "use client"
 
-import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid, StackSeparator, Button } from "@chakra-ui/react";
+import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid, StackSeparator, Button, Card } from "@chakra-ui/react";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { FaHourglass } from "react-icons/fa";
@@ -10,13 +10,15 @@ import { FaStar } from "react-icons/fa";
 export default function SerieDetails(){
     const [loading, setLoading] = useState(true);
     const [serie, setSerie] = useState<any>(null);
-    const [showEpisodes, setShowEpisodes] = useState<boolean>(false)
+    const [showSeason, setShowSeason] = useState<number>(1)
+    const [episodes, setEpisodes] = useState([])
     const params = useParams<{id: string}>()
     const serieId = params.id
     
     useEffect(() => {
         fetchSeries();
-    }, [])
+        fetchEpisodes();
+    }, [showSeason])
 
     const formatMinutes = (minutes: number) => {
     const h = Math.floor(minutes / 60);
@@ -42,9 +44,25 @@ export default function SerieDetails(){
     }
 
 
-    const showSeason = async (seasonNumber: number) => {
-        console.log(seasonNumber);
-        
+    const fetchEpisodes =  async () => {
+        try {
+            const res = await fetch(`http://localhost:8000/series/episodes/${serieId}?season=${showSeason}`, {
+                credentials: "include",
+            })
+
+            if (res.ok) {
+                const data = await res.json();
+                console.log(data);
+                
+                setEpisodes(data)
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const displaySeason = async (seasonNumber: number) => {
+        setShowSeason(seasonNumber);
     }
 
     if (loading) {
@@ -127,7 +145,7 @@ export default function SerieDetails(){
                     <Wrap mt={4} >
                     {serie.seasons_details.map((season: { number: number; episodes: number }) => (
                         <WrapItem key={season.number}>
-                            <Button h="fit" w="fit" size="2xl" colorPalette="teal" variant="solid" onClick={() => showSeason(season.number)}>
+                            <Button h="fit" w="fit" size="2xl" colorPalette="teal" variant="solid" onClick={() => displaySeason(season.number)}>
                                 <Flex direction="column" >
                                     <Text fontWeight="bold" fontSize="md">
                                     Saison {season.number}
@@ -160,6 +178,48 @@ export default function SerieDetails(){
                 </Flex>
                 )}
             </Flex>
+
+            <Flex
+            w="90%"
+            mx="auto"
+            p="6"
+            overflowX="auto"
+            gap="6"
+            >
+            {episodes.map((ep: any) => (
+                <Card.Root
+                key={ep.id}
+                width="280px"
+                shadow="md"
+                bg="gray.700"
+                color="white"
+                _hover={{ shadow: "xl", transform: "scale(1.05)" }}
+                transition="all 0.2s"
+                flexShrink={0}
+                >
+                <Card.Body>
+                    <Card.Title fontSize="lg" fontWeight="bold" mb="2">
+                    {ep.code}
+                    </Card.Title>
+                    <Text fontSize="md" color="gray.300">
+                    {ep.title}
+                    </Text>
+                </Card.Body>
+
+                <Card.Footer justifyContent="flex-end">
+                    <Button
+                    size="sm"
+                    colorScheme="teal"
+                    variant="solid"
+                    borderRadius="lg"
+                    >
+                    Ajouter aux episodes vues
+                    </Button>
+                </Card.Footer>
+                </Card.Root>
+            ))}
+            </Flex>
+
         </Box>
     );
 

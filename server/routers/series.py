@@ -64,14 +64,13 @@ async def similarSeries(serie_id):
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Server error: {e}")
 
-@router.get("/serie/{serie_id}")
+@router.get("/episodes/{serie_id}")
 async def get_episodes(serie_id: int, season: int):
     try:
         res = requests.get(
             f"https://api.betaseries.com/shows/episodes?id={serie_id}&season={season}",
             headers={ "X-BetaSeries-Key": f"{API_KEY}" }
         )
-
         res.raise_for_status()
 
         episodes = res.json()["episodes"]
@@ -81,6 +80,7 @@ async def get_episodes(serie_id: int, season: int):
         raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Server error: {e}")
+
 
 
 
