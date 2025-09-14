@@ -1,25 +1,26 @@
 "use client"
 
-import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid, StackSeparator } from "@chakra-ui/react";
+import { Flex, Spinner, Text, Image, Wrap, WrapItem, Badge, AspectRatio, Box, HStack, Group, Icon, SimpleGrid, StackSeparator, Button, Card } from "@chakra-ui/react";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { FaHourglass } from "react-icons/fa";
 import { FaStar } from "react-icons/fa";
-import Link from "next/link";
-import { log } from "console";
+import { FaEye } from "react-icons/fa";
+import { FaEyeSlash } from "react-icons/fa";
 
 
 export default function SerieDetails(){
     const [loading, setLoading] = useState(true);
     const [serie, setSerie] = useState<any>(null);
-    const [similarsSeries, setSimilarsSeries] = useState<any>(null);
+    const [showSeason, setShowSeason] = useState<number>(1)
+    const [episodes, setEpisodes] = useState([])
     const params = useParams<{id: string}>()
     const serieId = params.id
     
     useEffect(() => {
         fetchSeries();
-        fetchSimilars();
-    }, [])
+        fetchEpisodes();
+    }, [showSeason])
 
     const formatMinutes = (minutes: number) => {
     const h = Math.floor(minutes / 60);
@@ -36,7 +37,6 @@ export default function SerieDetails(){
             if (res.ok) {
                 const data = await res.json();
                 setSerie(data)   
-                console.log(data);                       
             }
         } catch (error) {
             console.log(error);
@@ -45,23 +45,75 @@ export default function SerieDetails(){
         }
     }
 
-    const fetchSimilars = async () => {
+
+    const fetchEpisodes =  async () => {
         try {
-            const res = await fetch(`http://localhost:8000/series/similars/${serieId}`, {
+            const res = await fetch(`http://localhost:8000/series/episodes/${serieId}?season=${showSeason}`, {
                 credentials: "include",
             })
 
             if (res.ok) {
-                const data = await res.json();
-                
-                setSimilarsSeries(data)  
-                console.log(data);
-                                        
+                const data = await res.json();                
+                setEpisodes(data)
             }
         } catch (error) {
-            console.log(error);
-        } finally {
-            setLoading(false);
+            console.error(error);
+        }
+    }
+
+    const displaySeason = async (seasonNumber: number) => {
+        setShowSeason(seasonNumber);
+    }
+
+
+    const addToWatch = async (episodeId: number, season: number) => {
+        try {
+            const res = await fetch(`http://localhost:8000/series/watched/${episodeId}`, {
+                credentials: "include",
+                method: "POST"
+            })
+
+            if (res.ok) {
+                const data = await res.json()                
+                setShowSeason(season)
+                await fetchEpisodes();
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const deleteToWatch = async (episodeId: number, season: number) => {        
+        try {
+            const res = await fetch(`http://localhost:8000/series/watched/${episodeId}`, {
+                credentials: "include",
+                method: "DELETE"
+            })
+
+            if (res.ok) {
+                const data = await res.json()                
+                setShowSeason(season)
+                await fetchEpisodes();
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const markSeasonsAsView = async (season: number, totalEpisodes: number) => {
+        try {
+            const res = await fetch(`http://localhost:8000/series/watched/season/${serieId}/${season}?totalEpisodes=${totalEpisodes}`, {
+                credentials: "include",
+                method: "POST"
+            })
+
+            if (res.ok) {
+                const data = await res.json();
+                setShowSeason(season);
+                await fetchEpisodes();                
+            }
+        } catch (error) {
+            console.error(error);
         }
     }
 
@@ -145,24 +197,26 @@ export default function SerieDetails(){
                     <Wrap mt={4} >
                     {serie.seasons_details.map((season: { number: number; episodes: number }) => (
                         <WrapItem key={season.number}>
-                        <Flex
-                            direction="column"
-                            align="center"
-                            justify="center"
-                            bg="gray.800"
-                            p={3}
-                            px={6}
-                            borderRadius="md"
-                            boxShadow="md"
-                            minW="100px"
-                        >
-                            <Text fontWeight="bold" color="white" fontSize="md">
-                            Saison {season.number}
-                            </Text>
-                            <Text color="gray.300" fontSize="sm">
-                            {season.episodes} épisodes
-                            </Text>
-                        </Flex>
+                            <Card.Root>
+                                <Card.Body>
+                                    <Card.Title>
+                                        <Flex direction="column" >
+                                            <Text fontWeight="bold" fontSize="md">
+                                            Saison {season.number}
+                                            </Text>
+                                            <Text fontSize="sm">
+                                            {season.episodes} épisodes
+                                            </Text>
+                                        </Flex>
+                                    </Card.Title>
+                                </Card.Body>
+                                <Card.Footer>
+                                    <Flex direction="row" gap="2">
+                                        <Button h="fit" py="2" size="xs" colorPalette="teal" variant="solid"  onClick={() => displaySeason(season.number)}>Afficher</Button>
+                                        <Button h="fit" py="2" size="xs" colorPalette="teal" variant="solid"  onClick={() => markSeasonsAsView(season.number, season.episodes)}>Marquer comme vu</Button>
+                                    </Flex>
+                                </Card.Footer>
+                            </Card.Root>
                         </WrapItem>
                     ))}
                     </Wrap>
@@ -186,25 +240,67 @@ export default function SerieDetails(){
                 </Flex>
                 )}
             </Flex>
-            <Flex direction="column" w="90%" mx="auto" p="2" gap="5" mb="10">
-                <Text alignSelf="center" fontWeight="bold" fontSize="2xl">Séries Similaires</Text>
-                <Flex w="100%" mx="auto" p="4" justify="space-around" overflowX="scroll" overflowY="hidden" gap="3">
-                    {similarsSeries && similarsSeries.length > 0 && (
-                        similarsSeries.map((sim: any) => (
-                            <Link key={sim.show_id} href={"/series/" + sim.show_id }>
-                                <Image
-                                transition="ease-in-out 0.2s"
-                                _hover={{ transform: "scale(1.05)", boxShadow: "xl" }} 
-                                alt={sim.show_title}
-                                src={sim.show.images.poster ? sim.show.images.poster : "https://placehold.co/600x825/cccccc/000000.png?text=No%20Image" }
-                                maxW="300px"
-                                rounded="lg"
-                                />
-                            </Link>
-                        ))
-                    )}
-                </Flex>
+
+            <Flex
+            w="90%"
+            mx="auto"
+            p="6"
+            overflowX="auto"
+            gap="6"
+            >
+            {episodes.map((ep: any) => (
+                <Card.Root
+                key={ep.id}
+                width="280px"
+                shadow="md"
+                bg="gray.700"
+                color="white"
+                _hover={{ shadow: "xl", transform: "scale(1.05)" }}
+                transition="all 0.2s"
+                flexShrink={0}
+                >
+                <Card.Body>
+                    <Card.Title fontSize="lg" fontWeight="bold" mb="2">
+                        <Flex justify="space-between">
+                            <Text>
+                                {ep.code}
+                            </Text>
+                                <Badge
+                                size="lg"
+                                rounded="3xl"
+                                colorPalette={ep.user.seen === true ? "green" : "red"}
+                                h="40px"
+                                minW="14"
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="center"
+                                >
+                                <Icon as={ep.user.seen === true ? FaEye : FaEyeSlash} boxSize="20px" />
+                                </Badge>
+                        </Flex>
+                    </Card.Title>
+                    <Text fontSize="md" color="gray.300">
+                    {ep.title}
+                    </Text>
+                </Card.Body>
+
+                <Card.Footer justifyContent="flex-end">
+                    {
+                        <>
+                            {ep.user.seen === true && (
+                                <Button w="fit" colorPalette="red" variant="subtle" onClick={() => deleteToWatch(ep.id, ep.season)}>Suprimer de la liste des vues</Button>
+                            )}
+
+                            {ep.user.seen === false && (
+                                <Button w="fit" colorPalette="green" variant="subtle" onClick={() => addToWatch(ep.id, ep.season)}>Ajouter à la liste des episodes vus</Button>
+                            )}
+                        </>
+                    }
+                </Card.Footer>
+                </Card.Root>
+            ))}
             </Flex>
+
         </Box>
     );
 

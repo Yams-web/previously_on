@@ -40,20 +40,11 @@ export default function Navbar() {
           type: "success"
         })
         router.push("/");
-      } else {
-        const error = await res.json();
-        toaster.create({
-          title: "Déconnexion",
-          description: error,
-          type: "error"
-        })
       }
+      
       } catch (error) {
-        toaster.create({
-          title: "Déconnexion",
-          description: error,
-          type: "error"
-        })
+        console.error(error);
+        
       } finally {
         setButtonLoading(false);
       }
@@ -70,7 +61,8 @@ export default function Navbar() {
   
         if (res.ok) {
           const data = await res.json();
-          setUser(data);
+          setUser(data);    
+                
         } else {
           setUser(null);
         }

@@ -15,26 +15,27 @@ export default function MoviesPage() {
     const moviesPerPage = 20;
 
     const fetchMovies = async () => {
-    try {
-        setLoading(true);
-        const res = await fetch(`http://localhost:8000/movies?page=${page}&limit=${moviesPerPage}&search=${movieSearch}`, {
-            credentials: "include"
-        })
+        try {
+            setLoading(true);
+            const res = await fetch(`http://localhost:8000/movies?page=${page}&limit=${moviesPerPage}&search=${movieSearch}`, {
+                credentials: "include"
+            })
 
-        if (res.ok) {
-            const data = await res.json();
-            if (data.length === 0) {
-                setHasMore(false);
-            } else {
-                setMovies(data);
+            if (res.ok) {
+                const data = await res.json();
+                if (data.length === 0) {
+                    setHasMore(false);
+                } else {
+                    setMovies(data);
+                }
             }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setLoading(false)
         }
-    } catch (error) {
-        console.error(error);
-    } finally {
-        setLoading(false)
     }
-}
+
 
     useEffect(() => {
         fetchMovies();

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Response, Cookie
 from fastapi.responses import RedirectResponse
 from dotenv import load_dotenv
+from utils.getMember import get_current_member
 import os
 import requests
 load_dotenv()
@@ -51,15 +52,7 @@ async def callback(code: str):
 
 @router.get("/me")
 def me(access_token: str = Cookie(default=None)):
-    if not access_token:
-        raise HTTPException(status_code=401, detail="Access denied")
-    
-    user = requests.get(
-        "https://api.betaseries.com/members/infos",
-        headers={ "X-BetaSeries-Key": f"{API_KEY}", "Authorization": f"Bearer {access_token}"}
-        )
-    
-    return user.json()
+    return get_current_member(access_token)
 
 @router.post("/logout")
 def logout(response: Response, access_token: str = Cookie(default=None)):
