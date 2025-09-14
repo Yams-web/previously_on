@@ -100,6 +100,23 @@ export default function SerieDetails(){
         }
     }
 
+    const markSeasonsAsView = async (season: number, totalEpisodes: number) => {
+        try {
+            const res = await fetch(`http://localhost:8000/series/watched/season/${serieId}/${season}?totalEpisodes=${totalEpisodes}`, {
+                credentials: "include",
+                method: "POST"
+            })
+
+            if (res.ok) {
+                const data = await res.json();
+                setShowSeason(season);
+                await fetchEpisodes();                
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
     if (loading) {
         return (
             <Flex mt="32" w="90%" justify="center" align="center" minH="300px">
@@ -196,7 +213,7 @@ export default function SerieDetails(){
                                 <Card.Footer>
                                     <Flex direction="row" gap="2">
                                         <Button h="fit" py="2" size="xs" colorPalette="teal" variant="solid"  onClick={() => displaySeason(season.number)}>Afficher</Button>
-                                        <Button h="fit" py="2" size="xs" colorPalette="teal" variant="solid"  onClick={() => displaySeason(season.number)}>Marquer comme vu</Button>
+                                        <Button h="fit" py="2" size="xs" colorPalette="teal" variant="solid"  onClick={() => markSeasonsAsView(season.number, season.episodes)}>Marquer comme vu</Button>
                                     </Flex>
                                 </Card.Footer>
                             </Card.Root>

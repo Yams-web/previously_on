@@ -115,3 +115,18 @@ async def watched(episode_id: int, access_token: str = Cookie(default=None)):
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Server error: {e}")
 
+@router.post("/watched/season/{serie_id}/{season}")
+async def watched(serie_id: int, season: int, totalEpisodes: int = Query(...), access_token: str = Cookie(default=None)):
+    try:
+        res = requests.post(
+            f"https://api.betaseries.com/seasons/watched?id={serie_id}&season={season}",
+            headers={ "X-BetaSeries-Key": f"{API_KEY}", "Authorization": f"Bearer {access_token}" }
+        )
+        res.raise_for_status()
+
+        return {"watched": True}
+    except requests.exceptions.HTTPError as e:
+        raise HTTPException(status_code=res.status_code, detail=f"Error while fetching BetaSeries API: {res.json()}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Server error: {e}")
+
